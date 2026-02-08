@@ -1,4 +1,7 @@
+[English](README.en.md) | [한국어](README.md)
+
 # Motion Overlay (멀미 방지 오버레이)
+
 
 3D 게임이나 빠른 화면 전환 시 발생하는 멀미(Motion Sickness)를 줄여주기 위한 경량 Windows 오버레이 프로그램입니다. 순수 Win32 API를 사용하여 CPU 사용량을 최소화하였으며, 게임 성능에 영향을 주지 않습니다.
 
