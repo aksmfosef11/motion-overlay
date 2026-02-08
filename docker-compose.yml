@@ -1,0 +1,23 @@
+services:
+  builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./target:/app/target
+      - ./src:/app/src:ro
+      - ./Cargo.toml:/app/Cargo.toml:ro
+    command: cargo build --release --target x86_64-pc-windows-gnu
+
+  # Alternative: Build in release mode with all optimizations
+  release:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./target:/app/target
+      - ./src:/app/src:ro
+      - ./Cargo.toml:/app/Cargo.toml:ro
+    command: >
+      sh -c "cargo build --release --target x86_64-pc-windows-gnu && 
+             echo 'Build complete! Output: target/x86_64-pc-windows-gnu/release/motion-overlay.exe'"
