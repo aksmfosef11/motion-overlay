@@ -2,19 +2,70 @@
 
 # Motion Overlay
 
-A lightweight Windows overlay that aims to reduce motion sickness in FPS games. It leaves the centre of the screen alone and shows faint, stationary dots at the sides **only while you turn the view**. The defaults are values actually used in published studies.
+**A Windows overlay that aims to reduce motion sickness in FPS games.** It shows faint, stationary dots at the sides of the screen only while you turn the view, and leaves the centre clear. The method and default values follow motion sickness research.
 
-## How it works
+| Still or aiming | Turning the view |
+|:---:|:---:|
+| ![A screen with nothing drawn on it](docs/still.png) | ![A screen with faint dots at both sides](docs/turning.png) |
 
-Motion sickness is likely when the view turns but your body does not. Studies have found that a reference that stays fixed to the real world (a rest frame) in peripheral vision can reduce the discomfort.
+<sub>Illustration: this program's dots composited onto a drawn background (27" monitor at 60 cm, at their strongest). The blur represents turning; the program does not add it.</sub>
 
-- **The centre stays clear.** Nothing is drawn within 36° of visual angle. On a 27" monitor at 60 cm, dots appear only at the sides and corners.
-- **It appears only while you turn.** At rest and while aiming it is invisible. Flicks shorter than 0.15 s are ignored, so it does not flicker.
-- **The game shows between the dots.** In the same setup, even at full strength only about 5% of the screen is covered.
-- **It disappears in menus and on the desktop.** It is shown only while the game hides the mouse cursor.
-- **It does not intercept input.** Clicks pass through, and the mouse is only observed via Raw Input. Game memory and screen contents are never read.
+- **It covers very little.** It is invisible at rest, and covers only about 5% of the screen at its strongest.
+- **It stays out of your way.** Clicks go straight to the game, and short flicks are ignored so it does not flicker.
+- **It leaves the game alone.** It only observes mouse movement and which window is active, and never reads game memory or the screen.
+- **Everything is adjustable.** One button restores the values used in the studies.
+
+> The effect of this program itself has not been tested. The studies behind it and their limits are listed under [Evidence](#evidence).
+
+## Getting started
+
+1. Install [Rust](https://rustup.rs) and build:
+
+   ```powershell
+   git clone https://github.com/aksmfosef11/motion-overlay
+   cd motion-overlay
+   cargo build --release
+   ```
+
+   v1.0 under [Releases](https://github.com/aksmfosef11/motion-overlay/releases) is the old version, from before this redesign.
+2. Run `target\release\motion-overlay.exe`. The settings window opens on the first run.
+3. Set **Eyes to screen** to your viewing distance and save.
+4. Run the game in **borderless windowed** mode and turn the view. The overlay is not visible in exclusive fullscreen.
+
+| Hotkey | Function |
+|--------|----------|
+| `Ctrl + Alt + O` | Toggle the overlay |
+| `Ctrl + Alt + S` | Open settings (or click the tray icon) |
+| `Ctrl + Alt + Q` | Quit |
+
+## Settings
+
+The window is in Korean on Korean Windows and in English otherwise.
+
+- **Style**: Dots (default), Horizon (covers the least), Vignette (darkens the edges). Choosing one applies its published values.
+- **Clear centre / full strength at**: where the dots begin and where they are strongest. Lower them if it does not help, raise them if distracting.
+- **Resting / turning opacity**: opacity when still and when turning fast.
+- **Dot density / size / white dots**: if black dots are invisible in a dark game, make half of them white.
+- **Eyes to screen**: converts visual angles to screen size. The monitor's size is read automatically.
+- **Turn sensitivity**: raise it to react to slower turns. The default assumes 800 DPI and 40 cm/360°.
+- **Centre cross**: off by default. Leave it off in games that forbid crosshair overlays.
+
+### In the game's own settings
+
+- **Turn off camera shake.** Visual oscillation makes sickness worse [2].
+- **No field of view (FOV) has been shown to be best.** Keep yours if it feels fine, and lower it in steps of 5 if you feel dizzy. In a headset study, sickness increased when the game's FOV was far from the angle the display really covers, whether wider or narrower [13].
+
+If severe dizziness persists, stop playing and rest.
+
+## Troubleshooting
+
+- **No reaction in the game**: if the game runs as administrator, run this program as administrator too. If the game does not fully hide the cursor, turn off the option that shows the overlay only in-game.
+- **Anti-cheat**: the game process is never accessed, but acceptance by every game cannot be guaranteed.
+- **Lower FPS**: this is a transparent full-screen window, so some games may lose a few FPS. Compare with `Ctrl + Alt + O`.
 
 ## Evidence
+
+Motion sickness is likely when the view turns but your body does not. Studies have found that a reference that stays fixed to the real world (a rest frame) in peripheral vision can reduce the discomfort. That is why the dots stay in place instead of moving with the view.
 
 | Design | Basis |
 |--------|-------|
@@ -32,10 +83,8 @@ Motion sickness is likely when the view turns but your body does not. Studies ha
 | Setting | Dots [12] | Vignette [3][6] | Horizon [4] |
 |---------|------|------|------|
 | Clear centre → full strength | 36° → 80° | 36° → 80° | outside 36° (unbroken line in the study) |
-| Resting → turning opacity | 0% → 100% | 0% → 100% | always visible |
+| Resting → turning opacity | 0% → 100% | appears with motion (here 0% → 100%) | always visible |
 | Dot size / density / colour | 1.5° / 50% / black | – | – |
-
-Choosing a style applies its values. After changing them freely, "Reset to the values used in the studies" restores them.
 
 ### Limits
 
@@ -45,41 +94,10 @@ Choosing a style applies its values. After changing them freely, "Reset to the v
 - The 80° in the papers is for VR headsets. A monitor is narrower, so the dots do not reach full strength even at its edges.
 - It reacts to mouse turning only. Keyboard movement and gamepads are not detected.
 
-If severe dizziness persists, stop playing and rest. It is also worth turning off camera shake in the game: visual oscillation makes sickness worse [2].
-
-No single in-game field of view (FOV) has been shown to be best. In a headset study, sickness increased when the game's FOV was far from the angle the display really covers, whether wider or narrower [13]. Start at 90 and lower it in steps of 5 if you feel dizzy.
-
-## Usage
-
-1. Run `motion-overlay.exe`. The settings window opens on the first run.
-2. Run the game in **borderless windowed** mode. The overlay is not visible in exclusive fullscreen.
-3. Turn the view in the game and adjust the opacity to taste.
-
-| Hotkey | Function |
-|--------|----------|
-| `Ctrl + Alt + O` | Toggle the overlay |
-| `Ctrl + Alt + S` | Open settings (or click the tray icon) |
-| `Ctrl + Alt + Q` | Quit |
-
-### Settings
-
-- **Eyes to screen**: set this first. It converts angles to screen size; the monitor's size is read automatically
-- **Style**: Dots (default), Horizon (covers the least), Vignette (darkens the edges)
-- **Clear centre / full strength at**: lower if it does not help, raise if distracting
-- **Resting / turning opacity**: opacity when still and when turning fast
-- **Turn sensitivity**: raise to react to slower turns. The default assumes 800 DPI and 40 cm/360°
-- **Dot density / size / white dots**: if black dots are invisible in a dark game, make half of them white
-
-### Troubleshooting
-
-- **No reaction in the game**: if the game runs as administrator, run this program as administrator too. If the game does not fully hide the cursor, turn off "Show only in-game".
-- **Anti-cheat**: the game process is never accessed, but acceptance by every game cannot be guaranteed. Some games forbid crosshair overlays, so the centre cross is off by default.
-- **Performance**: this is a transparent full-screen window, so some games may lose a few FPS.
-
-## Building
+## Development
 
 ```powershell
-cargo build --release   # target\release\motion-overlay.exe
+cargo build --release
 cargo test
 ```
 
@@ -87,8 +105,20 @@ Written in Rust with the plain Win32 API (winapi crate). Settings are stored as 
 
 ## References
 
-See the [Korean README](README.md#참고-문헌) for the numbered list; titles and links are in English.
+1. Cao, Jerald & Kopper (2018). Visually-Induced Motion Sickness Reduction via Static and Dynamic Rest Frames. *IEEE VR*. [doi](https://doi.org/10.1109/vr.2018.8446210)
+2. Allison & Palmisano (2025). Visual Factors in Cybersickness: A Literature Survey and Meta-Analysis. *Multisensory Research*. [doi](https://doi.org/10.1163/22134808-bja10181)
+3. Cao, Grandi & Kopper (2021). Granulated Rest Frames Outperform Field of View Restrictors on Visual Search Performance. *Frontiers in Virtual Reality*. [doi](https://doi.org/10.3389/frvir.2021.604889)
+4. Hemmerich, Keshavarz & Hecht (2020). Visually Induced Motion Sickness on the Horizon. *Frontiers in Virtual Reality*. [doi](https://doi.org/10.3389/frvir.2020.582095)
+5. Kelly, Doty, Gilbert & Dorneich (2025). Field of View Restriction and Snap Turning as Cybersickness Mitigation Tools. *IEEE TVCG*. [doi](https://doi.org/10.1109/tvcg.2024.3470214)
+6. Fernandes & Feiner (2016). Combating VR sickness through subtle dynamic field-of-view modification. *IEEE 3DUI*. [doi](https://doi.org/10.1109/3DUI.2016.7460053)
+7. Stern et al. (1990). The effects of fixation and restricted visual field on vection-induced motion sickness. *Aviation, Space, and Environmental Medicine*.
+8. Webb & Griffin (2002). Optokinetic stimuli: motion sickness, visual acuity, and eye movements. *Aviation, Space, and Environmental Medicine*.
+9. Seok, Kim, Son & Kim (2021). Using Visual Guides to Reduce Virtual Reality Sickness in First-Person Shooter Games. *JMIR Serious Games*. [doi](https://doi.org/10.2196/18020)
+10. (2018) The effects of habituation and adding a rest-frame on experienced simulator sickness in an advanced mobility scooter driving simulator. *Ergonomics*. [doi](https://doi.org/10.1080/00140139.2018.1518543)
+11. Yip, Ng, Lau & Saunders (2024). Preregistered test of whether a virtual nose reduces cybersickness. *Cognitive Research*. [doi](https://doi.org/10.1186/s41235-024-00593-3)
+12. Cao & Kopper (2023). Real-Time Viewport-Aware Optical Flow Estimation in 360-degree Videos for Visually-Induced Motion Sickness Mitigation. *SVR '23*. [arXiv](https://arxiv.org/abs/2301.07669)
+13. Draper, Viirre, Furness & Gawron (2001). Effects of image scale and system time delay on simulator sickness within head-coupled virtual environments. *Human Factors*. [doi](https://doi.org/10.1518/001872001775992552)
 
 ## License
 
-MIT License
+[MIT License](LICENSE)
