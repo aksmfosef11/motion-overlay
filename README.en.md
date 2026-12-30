@@ -19,18 +19,11 @@
 
 ## Getting started
 
-1. Install [Rust](https://rustup.rs) and build:
+1. Download `motion-overlay.exe` from the [latest release](https://github.com/aksmfosef11/motion-overlay/releases/latest) and run it. There is nothing to install, and the settings window opens on the first run.
+2. Set **Eyes to screen** to your viewing distance and save.
+3. Run the game in **borderless windowed** mode and turn the view. The overlay is not visible in exclusive fullscreen.
 
-   ```powershell
-   git clone https://github.com/aksmfosef11/motion-overlay
-   cd motion-overlay
-   cargo build --release
-   ```
-
-   v1.0 under [Releases](https://github.com/aksmfosef11/motion-overlay/releases) is the old version, from before this redesign.
-2. Run `target\release\motion-overlay.exe`. The settings window opens on the first run.
-3. Set **Eyes to screen** to your viewing distance and save.
-4. Run the game in **borderless windowed** mode and turn the view. The overlay is not visible in exclusive fullscreen.
+<sub>If Windows says it "protected your PC", choose "More info" → "Run anyway". The warning appears because the program is not code-signed. To build it yourself, see [Development](#development).</sub>
 
 | Hotkey | Function |
 |--------|----------|
@@ -96,8 +89,12 @@ Motion sickness is likely when the view turns but your body does not. Studies ha
 
 ## Development
 
+Requires [Rust](https://rustup.rs).
+
 ```powershell
-cargo build --release
+git clone https://github.com/aksmfosef11/motion-overlay
+cd motion-overlay
+cargo build --release   # target\release\motion-overlay.exe
 cargo test
 ```
 

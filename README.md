@@ -19,18 +19,11 @@
 
 ## 시작하기
 
-1. [Rust](https://rustup.rs)를 설치하고 빌드합니다.
+1. [최신 릴리스](https://github.com/aksmfosef11/motion-overlay/releases/latest)에서 `motion-overlay.exe`를 받아 실행합니다. 설치는 필요 없고, 처음 실행하면 설정 창이 열립니다.
+2. 설정 창에서 **눈과 화면 거리**를 맞추고 저장합니다.
+3. 게임을 **테두리 없는 창 모드**로 실행하고 시점을 돌려 봅니다. 독점 전체 화면에서는 보이지 않습니다.
 
-   ```powershell
-   git clone https://github.com/aksmfosef11/motion-overlay
-   cd motion-overlay
-   cargo build --release
-   ```
-
-   [Releases](https://github.com/aksmfosef11/motion-overlay/releases)의 v1.0은 이 방식으로 바뀌기 전의 옛 버전입니다.
-2. `target\release\motion-overlay.exe`를 실행합니다. 처음 실행하면 설정 창이 열립니다.
-3. 설정 창에서 **눈과 화면 거리**를 맞추고 저장합니다.
-4. 게임을 **테두리 없는 창 모드**로 실행하고 시점을 돌려 봅니다. 독점 전체 화면에서는 보이지 않습니다.
+<sub>Windows가 'PC를 보호했습니다'라며 막으면 '추가 정보' → '실행'을 누르세요. 코드 서명이 없는 프로그램에 나타나는 경고입니다. 직접 빌드하려면 [개발](#개발)을 참고하세요.</sub>
 
 | 단축키 | 기능 |
 |--------|------|
@@ -98,8 +91,12 @@
 
 ## 개발
 
+[Rust](https://rustup.rs)가 필요합니다.
+
 ```powershell
-cargo build --release
+git clone https://github.com/aksmfosef11/motion-overlay
+cd motion-overlay
+cargo build --release   # target\release\motion-overlay.exe
 cargo test
 ```
 
