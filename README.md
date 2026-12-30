@@ -2,53 +2,104 @@
 
 # Motion Overlay (멀미 방지 오버레이)
 
+FPS 게임의 3D 멀미를 줄이기 위한 가벼운 Windows 오버레이입니다. 화면 중앙은 비워 두고, **시점을 돌릴 때만** 화면 양옆에 움직이지 않는 점을 옅게 띄웁니다. 기본값은 논문에서 실제로 쓴 값입니다.
 
-3D 게임이나 빠른 화면 전환 시 발생하는 멀미(Motion Sickness)를 줄여주기 위한 경량 Windows 오버레이 프로그램입니다. 순수 Win32 API를 사용하여 CPU 사용량을 최소화하였으며, 게임 성능에 영향을 주지 않습니다.
+## 작동 방식
 
-## 주요 특징
+게임 속 시야는 도는데 몸은 가만히 있으면 멀미가 생기기 쉽습니다. 이때 주변 시야에 현실과 함께 고정된 기준(rest frame)이 보이면 불편함이 줄어든다는 연구들이 있습니다.
 
-- **🚀 초경량 설계**: 에뮬레이션이나 무거운 프레임워크(egui 등) 없이 순수 Win32 API와 GDI로만 작성되어 대기 시 CPU 사용량이 0%에 가깝습니다.
-- **🎯 시선 고정 효과**: 화면 중앙에 조준점(Crosshair)과 테두리 프레임(Frame)을 표시하여 뇌가 화면 주위를 안정적으로 인식하도록 도와줍니다.
-- **🎨 실시간 커스터마이징**: 설정창에서 슬라이더나 숫자를 입력하는 즉시 오버레이에 반영됩니다.
-- **🌈 시인성 특화 색상**: 게임 배경에서 가장 잘 보이는 Magenta, Neon Green, Cyan 색상 프리셋을 제공합니다.
-- **📥 시스템 트레이**: 작업 표시줄 공간을 차지하지 않고 시스템 트레이에서 편리하게 설정창을 열 수 있습니다.
-- **⌨️ 글로벌 단축키**: 게임 중에도 언제든지 오버레이를 켜고 끌 수 있습니다.
+- **중앙은 비워 둡니다.** 시야각 36° 안쪽에는 아무것도 그리지 않습니다. 27인치 모니터를 60cm 거리에서 보면 화면 양옆과 모서리에만 점이 생깁니다.
+- **회전할 때만 나타납니다.** 가만히 있거나 조준할 때는 보이지 않습니다. 0.15초보다 짧은 플릭에는 반응하지 않아 깜빡이지 않습니다.
+- **점 사이로 게임이 보입니다.** 위와 같은 환경에서 가장 진할 때도 화면 전체의 약 5%만 가립니다.
+- **메뉴와 바탕화면에서는 사라집니다.** 게임이 마우스 커서를 숨긴 동안에만 표시됩니다.
+- **입력을 가로채지 않습니다.** 클릭은 오버레이를 통과하고, 마우스는 Raw Input으로 읽기만 합니다. 게임 메모리나 화면은 읽지 않습니다.
 
-## 단축키 (Hotkeys)
+## 과학적 근거
 
-| 단축키 | 기능 |
-|--------|------|
-| `Ctrl + Alt + O` | 오버레이 표시/숨기기 토글 |
-| `Ctrl + Alt + S` | 설정 창 열기 |
-| `Ctrl + Alt + Q` | 프로그램 종료 |
+| 설계 | 근거 |
+|------|------|
+| 주변부에 고정 기준틀을 두고, 움직임에 따라 농도 조절 | 기준틀이 있을 때 불편함으로 멈추기 전까지 더 오래 이동함. 고정 농도와 움직임 연동 농도 모두 해당 (n=44) [1] |
+| 주변 시야 자극 줄이기 | 97개 연구 메타분석에서 주변 시야 제한과 독립적 시각 배경이 멀미 감소와 일관되게 연관 [2] |
+| 막지 않고 점으로 채우기 | 주변부를 완전히 가릴 때보다 물체를 더 빨리 찾음 (n=20, 멀미는 측정하지 않음) [3] |
+| 점의 기본값 (아래 표) | 같은 연구진이 멀미 완화용으로 쓴 값. 점을 본 9명 중 3명만 점을 알아챔. **단, 2분짜리 예비 실험(n=18)이라 멀미 감소는 통계적으로 확인되지 않음** [12] |
+| 수평선 모드 | 고정된 수평선만 멀미를 유의하게 줄였고 고정 십자는 효과가 없었음 (n=22, 효과는 크지 않음) [4] |
+| 비네트 모드 | 회전·이동 중 시야를 좁히는 방식. VR 게임에서 멀미 감소 (n=201) [5][6] |
+| 모드는 한 번에 하나만 | 완화 기법 두 가지를 함께 쓰면 효과가 더해지지 않았고, 일부 경우 효과가 사라짐 [5] |
+| 중앙 조준점 (선택) | 고정점 응시가 멀미를 줄임 [7][8], VR FPS의 조준점도 같은 결과 [9]. 단 [4]에서는 효과 없음 |
+
+### 기본값의 출처
+
+| 설정 | 점 [12] | 비네트 [3][6] | 수평선 [4] |
+|------|------|------|------|
+| 비우는 중앙 → 최대 농도 지점 | 36° → 80° | 36° → 80° | 36° 바깥 (논문은 끊김 없는 선) |
+| 평소 농도 → 회전 시 농도 | 0% → 100% | 0% → 100% | 항상 표시 |
+| 점 크기 / 밀도 / 색 | 1.5° / 50% / 검정 | – | – |
+
+모양을 바꾸면 그 모양의 값이 적용되고, 자유롭게 바꾼 뒤에도 '논문에서 쓴 값으로 되돌리기' 버튼으로 복원할 수 있습니다.
+
+### 한계
+
+- **이 프로그램 자체는 임상 검증을 받지 않았습니다.** 검증된 원리를 적용한 것이며, 위 연구는 대부분 일반 모니터가 아니라 VR 헤드셋이나 회전 드럼에서 진행됐습니다.
+- 기준틀이 효과가 없었다는 연구도 있습니다 [10][11]. 개인차가 크므로 켠 날과 끈 날을 직접 비교해 보세요.
+- 얼마나 빨리 돌려야 나타나는지, 짧은 플릭을 무시하는 기준, 나타나고 사라지는 속도는 논문의 수치가 아니라 이 프로그램이 정한 값입니다.
+- 논문의 80°는 VR 헤드셋 기준입니다. 모니터는 그보다 좁아서 화면 끝에서도 점이 최대 농도에 이르지 않습니다.
+- 마우스 회전에만 반응합니다. 키보드 이동과 게임패드는 감지하지 않습니다.
+
+심한 어지럼증이 계속되면 게임을 멈추고 쉬세요. 게임 설정에서 화면 흔들림을 끄는 것도 시도해 볼 만합니다. 화면이 진동하면 멀미가 심해집니다 [2].
+
+게임 시야각(FOV)은 정답으로 밝혀진 값이 없습니다. 헤드셋 연구에서는 게임 시야각이 화면이 실제로 차지하는 각도와 크게 다르면 넓든 좁든 멀미가 늘었습니다 [13]. 90에서 시작해 어지러우면 5씩 낮춰 보세요.
 
 ## 사용 방법
 
-### 실행하기
-1. `Release` 폴더 내의 `motion-overlay.exe`를 실행합니다.
-2. 시스템 트레이(우측 하단)에 아이콘이 나타납니다.
-3. `Ctrl + Alt + S`를 누르거나 트레이 아이콘을 클릭하여 설정을 변경하세요.
+1. `motion-overlay.exe`를 실행합니다. 처음 실행하면 설정 창이 열립니다.
+2. 게임을 **전체 창 모드(테두리 없는 창)** 로 실행합니다. 독점 전체 화면에서는 오버레이가 보이지 않습니다.
+3. 게임에서 시점을 돌려 보며 농도를 맞춥니다.
 
-### 직접 빌드하기 (Rust)
-이 프로젝트는 Windows 환경에서 빌드되어야 하며, `x86_64-pc-windows-gnu` 또는 `x86_64-pc-windows-msvc` 타겟을 지원합니다.
+| 단축키 | 기능 |
+|--------|------|
+| `Ctrl + Alt + O` | 오버레이 켜기/끄기 |
+| `Ctrl + Alt + S` | 설정 창 열기 (트레이 아이콘 클릭도 가능) |
+| `Ctrl + Alt + Q` | 프로그램 종료 |
+
+### 설정
+
+- **눈과 화면 거리**: 먼저 맞춰 주세요. 각도를 화면 크기로 바꾸는 기준이며, 모니터 크기는 자동으로 읽습니다
+- **모양**: 점(기본), 수평선(가장 덜 가림), 비네트(가장자리가 어두워짐)
+- **비우는 중앙 / 최대 농도 지점**: 효과가 부족하면 낮추고, 거슬리면 높이세요
+- **평소 농도 / 회전 시 농도**: 가만히 있을 때와 빠르게 돌 때의 농도
+- **회전 민감도**: 천천히 돌려도 나타나게 하려면 높이세요. 기본값은 800 DPI, 40cm/360° 기준입니다
+- **점 밀도 / 점 크기 / 흰 점**: 어두운 게임에서 검은 점이 안 보이면 '점의 절반을 흰색으로'를 켜세요
+
+### 문제 해결
+
+- **게임에서 반응이 없을 때**: 게임을 관리자 권한으로 실행했다면 이 프로그램도 관리자 권한으로 실행하세요. 커서를 완전히 숨기지 않는 게임이라면 '게임 조작 중에만 표시'를 끄세요.
+- **안티치트**: 게임 프로세스에 접근하지 않지만, 모든 게임의 허용을 보장할 수는 없습니다. 특히 조준점 오버레이는 규정으로 금지하는 게임이 있어 기본으로 꺼져 있습니다.
+- **성능**: 화면 전체를 덮는 투명 창이라 게임에 따라 FPS가 조금 떨어질 수 있습니다.
+
+## 직접 빌드하기
 
 ```powershell
-# 빌드 실행
-cargo build --release
+cargo build --release   # target\release\motion-overlay.exe
+cargo test
 ```
 
-## 설정 항목
+Rust와 순수 Win32 API(winapi 크레이트)로 작성했습니다. 설정은 `%APPDATA%\motion-overlay`에 JSON으로 저장됩니다.
 
-- **Crosshair (조준점)**: 중앙 점의 크기와 굵기를 조절하여 시선을 고정합니다.
-- **Frame (테두리)**: 화면 가장자리에 얇은 프레임을 표시하여 화면의 움직임 속에서도 안정감을 줍니다.
-- **Opacity (투명도)**: 프레임의 투명도를 조절하여 게임 몰입도를 유지하면서 멀미 방지 효과를 줍니다.
+## 참고 문헌
 
-## 기술 스택
-
-- **Language**: Rust
-- **API**: Pure Win32 API (winapi crate)
-- **Graphics**: Win32 GDI (Layered Windows)
-- **Settings Storage**: JSON
+1. Cao, Jerald & Kopper (2018). Visually-Induced Motion Sickness Reduction via Static and Dynamic Rest Frames. *IEEE VR*. [doi](https://doi.org/10.1109/vr.2018.8446210)
+2. Allison & Palmisano (2025). Visual Factors in Cybersickness: A Literature Survey and Meta-Analysis. *Multisensory Research*. [doi](https://doi.org/10.1163/22134808-bja10181)
+3. Cao, Grandi & Kopper (2021). Granulated Rest Frames Outperform Field of View Restrictors on Visual Search Performance. *Frontiers in Virtual Reality*. [doi](https://doi.org/10.3389/frvir.2021.604889)
+4. Hemmerich, Keshavarz & Hecht (2020). Visually Induced Motion Sickness on the Horizon. *Frontiers in Virtual Reality*. [doi](https://doi.org/10.3389/frvir.2020.582095)
+5. Kelly, Doty, Gilbert & Dorneich (2025). Field of View Restriction and Snap Turning as Cybersickness Mitigation Tools. *IEEE TVCG*. [doi](https://doi.org/10.1109/tvcg.2024.3470214)
+6. Fernandes & Feiner (2016). Combating VR sickness through subtle dynamic field-of-view modification. *IEEE 3DUI*. [doi](https://doi.org/10.1109/3DUI.2016.7460053)
+7. Stern et al. (1990). The effects of fixation and restricted visual field on vection-induced motion sickness. *Aviation, Space, and Environmental Medicine*.
+8. Webb & Griffin (2002). Optokinetic stimuli: motion sickness, visual acuity, and eye movements. *Aviation, Space, and Environmental Medicine*.
+9. Seok, Kim, Son & Kim (2021). Using Visual Guides to Reduce Virtual Reality Sickness in First-Person Shooter Games. *JMIR Serious Games*. [doi](https://doi.org/10.2196/18020)
+10. (2018) The effects of habituation and adding a rest-frame on experienced simulator sickness in an advanced mobility scooter driving simulator. *Ergonomics*. [doi](https://doi.org/10.1080/00140139.2018.1518543)
+11. Yip, Ng, Lau & Saunders (2024). Preregistered test of whether a virtual nose reduces cybersickness. *Cognitive Research*. [doi](https://doi.org/10.1186/s41235-024-00593-3)
+12. Cao & Kopper (2023). Real-Time Viewport-Aware Optical Flow Estimation in 360-degree Videos for Visually-Induced Motion Sickness Mitigation. *SVR '23*. [arXiv](https://arxiv.org/abs/2301.07669)
+13. Draper, Viirre, Furness & Gawron (2001). Effects of image scale and system time delay on simulator sickness within head-coupled virtual environments. *Human Factors*. [doi](https://doi.org/10.1518/001872001775992552)
 
 ## 라이선스
 
